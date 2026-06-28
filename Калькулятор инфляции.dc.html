@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#FFC93C"/>
+    <text x="50" y="64" font-size="46" text-anchor="middle" font-family="sans-serif">💸</text>
+  </svg>
+</template>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .ic-range{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;border:3px solid #1A1530;outline:none;cursor:pointer;}
+  .ic-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #1A1530;box-shadow:2px 2px 0 #1A1530;cursor:grab;margin-top:-1px;}
+  .ic-range::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.08);}
+  .ic-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1A1530;box-shadow:2px 2px 0 #1A1530;cursor:grab;}
+  .ic-amt::placeholder{color:#C8BFD8;}
+  .ic-amt:focus{background:#FFF7CF;}
+  @keyframes icPop{0%{transform:scale(.6);opacity:0;}100%{transform:scale(1);opacity:1;}}
+</style>
+</helmet>
+<div style="min-height:100%;width:100%;background:#FFF3E2;background-image:radial-gradient(circle at 12% 18%,rgba(255,201,60,.35),transparent 32%),radial-gradient(circle at 88% 12%,rgba(61,123,255,.22),transparent 34%),radial-gradient(circle at 78% 88%,rgba(255,90,60,.20),transparent 36%);font-family:'Nunito',sans-serif;color:#1A1530;padding:32px 20px 56px;">
+  <div style="max-width:1060px;margin:0 auto;">
+
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px;">
+      <div style="font-size:46px;line-height:1;filter:drop-shadow(2px 2px 0 rgba(26,21,48,.25));">💸</div>
+      <div>
+        <h1 style="font-family:'Baloo 2',cursive;font-weight:800;font-size:34px;line-height:1;margin:0;letter-spacing:-.5px;">Калькулятор инфляции</h1>
+        <p style="margin:6px 0 0;font-weight:700;font-size:15px;color:#6B5E86;">Куда утекают деньги и на что их хватит через годы</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:{{ gridCols }};gap:22px;align-items:start;">
+
+      <!-- ============ CONTROLS ============ -->
+      <div style="background:#fff;border:3px solid #1A1530;border-radius:22px;box-shadow:5px 5px 0 #1A1530;padding:22px;">
+
+        <div style="font-family:'Baloo 2',cursive;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#8B7FA6;margin-bottom:10px;">Страна и валюта</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;">
+          <sc-for list="{{ countryList }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.select }}" style="{{ c.btnStyle }}">
+              <span style="font-size:22px;">{{ c.flag }}</span>
+              <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;">
+                <span style="font-family:'Baloo 2',cursive;font-weight:700;font-size:15px;">{{ c.name }}</span>
+                <span style="font-weight:800;font-size:12px;opacity:.7;">{{ c.cur }} · инфляция {{ c.rate }}%</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="font-family:'Baloo 2',cursive;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#8B7FA6;margin-bottom:10px;">Сколько у вас сейчас</div>
+        <div style="display:flex;align-items:center;gap:0;border:3px solid #1A1530;border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 #1A1530;margin-bottom:24px;">
+          <input class="ic-amt" inputmode="numeric" value="{{ amountStr }}" onInput="{{ onAmount }}" style="flex:1;min-width:0;border:none;outline:none;font-family:'Baloo 2',cursive;font-weight:800;font-size:30px;padding:12px 16px;color:#1A1530;background:#fff;" />
+          <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:28px;padding:0 20px;background:#FFC93C;border-left:3px solid #1A1530;align-self:stretch;display:flex;align-items:center;">{{ cur }}</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
+          <span style="font-family:'Baloo 2',cursive;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#8B7FA6;">Горизонт</span>
+          <span style="font-family:'Baloo 2',cursive;font-weight:800;font-size:20px;color:#3D7BFF;">{{ years }} {{ yearsWord }}</span>
+        </div>
+        <input class="ic-range" type="range" min="1" max="30" step="1" value="{{ years }}" onInput="{{ onYears }}" style="background:{{ yearsTrack }};margin-bottom:26px;" />
+
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
+          <span style="font-family:'Baloo 2',cursive;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#8B7FA6;">Инфляция в год</span>
+          <span style="font-family:'Baloo 2',cursive;font-weight:800;font-size:20px;color:#FF5A3C;">{{ rate }}%</span>
+        </div>
+        <input class="ic-range" type="range" min="0" max="20" step="0.1" value="{{ rate }}" onInput="{{ onRate }}" style="background:{{ rateTrack }};margin-bottom:10px;" />
+        <button onClick="{{ resetRate }}" style="{{ resetStyle }}">↺ Реальная инфляция {{ countryRate }}%</button>
+      </div>
+
+      <!-- ============ RESULTS ============ -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+
+        <!-- hero -->
+        <div style="background:#FF5A3C;border:3px solid #1A1530;border-radius:22px;box-shadow:5px 5px 0 #1A1530;padding:24px 24px 22px;color:#fff;position:relative;overflow:hidden;">
+          <div style="position:absolute;right:-10px;top:-14px;font-size:120px;opacity:.16;line-height:1;transform:rotate(-12deg);">🫠</div>
+          <div style="position:relative;">
+            <div style="font-family:'Baloo 2',cursive;font-weight:700;font-size:15px;opacity:.92;">Через {{ years }} {{ yearsWord }} ваши деньги «похудеют»</div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 6px;">
+              <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:34px;line-height:1;text-decoration:line-through;text-decoration-thickness:3px;opacity:.7;">{{ amountFmt }} {{ cur }}</div>
+              <div style="font-size:30px;line-height:1;">→</div>
+              <div style="background:#fff;color:#FF5A3C;border:3px solid #1A1530;border-radius:14px;padding:6px 16px;font-family:'Baloo 2',cursive;font-weight:800;font-size:36px;line-height:1;box-shadow:3px 3px 0 #1A1530;">{{ realFmt }} {{ cur }}</div>
+            </div>
+            <div style="font-weight:700;font-size:15px;opacity:.95;">столько они будут реально стоить в сегодняшних деньгах</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <div style="background:#1A1530;border-radius:12px;padding:8px 14px;font-family:'Baloo 2',cursive;font-weight:800;font-size:16px;">−{{ lossPct }}% покупательной силы</div>
+              <div style="background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 14px;font-weight:800;font-size:15px;display:flex;align-items:center;">Чтобы не потерять — нужно&nbsp;{{ neededFmt }}&nbsp;{{ cur }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- goods -->
+        <div style="background:#fff;border:3px solid #1A1530;border-radius:22px;box-shadow:5px 5px 0 #1A1530;padding:20px 22px 22px;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:20px;">На что хватит ваших {{ amountFmt }} {{ cur }}</div>
+            <div style="display:flex;gap:14px;font-weight:800;font-size:13px;">
+              <span style="display:flex;align-items:center;gap:6px;color:#16B364;"><span style="width:12px;height:12px;border-radius:3px;background:#16B364;border:2px solid #1A1530;display:inline-block;"></span>сегодня</span>
+              <span style="display:flex;align-items:center;gap:6px;color:#B9AEC9;"><span style="width:12px;height:12px;border-radius:3px;background:#EDE8F5;border:2px solid #C8BFD8;display:inline-block;"></span>через {{ years }} {{ yearsWord }}</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+            <sc-for list="{{ goods }}" as="g" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:14px;background:#FBF8FF;border:2.5px solid #1A1530;border-radius:16px;padding:11px 14px;">
+                <div style="font-size:30px;line-height:1;width:38px;text-align:center;flex:none;">{{ g.emoji }}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px;">
+                    <span style="font-family:'Baloo 2',cursive;font-weight:700;font-size:15px;">{{ g.name }}</span>
+                    <span style="font-weight:800;font-size:14px;color:#8B7FA6;">{{ g.today }} → <span style="color:#FF5A3C;">{{ g.future }}</span> шт</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                    <sc-for list="{{ g.icons }}" as="ic" hint-placeholder-count="6">
+                      <span style="{{ ic.style }}">{{ g.emoji }}</span>
+                    </sc-for>
+                    <sc-if value="{{ g.zero }}" hint-placeholder-val="">
+                      <span style="font-weight:800;font-size:13px;color:#C8BFD8;">не хватит даже на одну 😬</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <p style="margin:16px 2px 0;font-weight:700;font-size:12.5px;color:#A99FBC;line-height:1.4;">Цены — ориентировочные, для наглядности. Бледные иконки — то, что «съест» инфляция.<br>Базовая инфляция — реальные годовые данные за май 2026: Росстат 5,3% · Eurostat 3,2% · БНС РК 10,4% · US BLS ≈3,0%.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:820}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    // Реальная годовая инфляция (CPI, май 2026): Росстат 5.3%, Eurostat 3.2%, БНС РК 10.4%, US BLS ~3.0%
+    this.COUNTRIES = {
+      ru:{name:'Россия',flag:'🇷🇺',cur:'₽',rate:5.3,amount:2000,dec:0,
+          goods:[{emoji:'☕',name:'Кофе',price:250},{emoji:'🚌',name:'Проезд',price:70},{emoji:'⛽',name:'Бензин, л',price:62},{emoji:'🎬',name:'Кино',price:400},{emoji:'🚕',name:'Такси',price:500}]},
+      eu:{name:'Европа',flag:'🇪🇺',cur:'€',rate:3.2,amount:80,dec:0,
+          goods:[{emoji:'☕',name:'Кофе',price:3.5},{emoji:'🚌',name:'Проезд',price:2.5},{emoji:'⛽',name:'Бензин, л',price:1.8},{emoji:'🎬',name:'Кино',price:12},{emoji:'🚕',name:'Такси',price:18}]},
+      kz:{name:'Казахстан',flag:'🇰🇿',cur:'₸',rate:10.4,amount:15000,dec:0,
+          goods:[{emoji:'☕',name:'Кофе',price:1500},{emoji:'🚌',name:'Проезд',price:100},{emoji:'⛽',name:'Бензин, л',price:250},{emoji:'🎬',name:'Кино',price:2500},{emoji:'🚕',name:'Такси',price:1500}]},
+      us:{name:'США',flag:'🇺🇸',cur:'$',rate:3,amount:80,dec:0,
+          goods:[{emoji:'☕',name:'Кофе',price:5},{emoji:'🚌',name:'Проезд',price:2.9},{emoji:'⛽',name:'Бензин, гал',price:3.5},{emoji:'🎬',name:'Кино',price:14},{emoji:'🚕',name:'Такси',price:22}]},
+    };
+    this.state={country:'ru',amount:2000,years:5,rate:5.3};
+  }
+
+  fmt(n){
+    n=Math.round(n);
+    return n.toLocaleString('ru-RU');
+  }
+  yWord(n){
+    const m100=n%100,m10=n%10;
+    if(m100>=11&&m100<=14)return 'лет';
+    if(m10===1)return 'год';
+    if(m10>=2&&m10<=4)return 'года';
+    return 'лет';
+  }
+  track(val,min,max,color){
+    const p=Math.round((val-min)/(max-min)*100);
+    return `linear-gradient(90deg, ${color} 0%, ${color} ${p}%, #EDE8F5 ${p}%, #EDE8F5 100%)`;
+  }
+
+  pickCountry(key){
+    const c=this.COUNTRIES[key];
+    this.setState({country:key,amount:c.amount,rate:c.rate});
+  }
+
+  renderVals(){
+    const c=this.COUNTRIES[this.state.country];
+    const {amount,years,rate}=this.state;
+    const mult=Math.pow(1+rate/100,years);
+    const real=amount/mult;
+    const needed=amount*mult;
+    const lossPct=Math.round((1-1/mult)*100);
+
+    const CAP=12;
+    const goods=c.goods.map(g=>{
+      const today=Math.floor(amount/g.price);
+      const future=Math.floor(amount/(g.price*mult));
+      const len=Math.min(today,CAP);
+      const fScaled=today>0?Math.round(future/today*len):0;
+      const icons=[];
+      for(let i=0;i<len;i++){
+        const lost=i>=fScaled;
+        icons.push({style:`font-size:19px;line-height:1.1;display:inline-block;${lost?'opacity:.22;filter:grayscale(1);':''}`});
+      }
+      return {emoji:g.emoji,name:g.name,today,future,icons,zero:today===0};
+    });
+
+    const countryList=Object.keys(this.COUNTRIES).map(key=>{
+      const cc=this.COUNTRIES[key];
+      const active=key===this.state.country;
+      const btnStyle=`display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;border:3px solid #1A1530;border-radius:15px;padding:10px 12px;font-family:'Nunito',sans-serif;color:#1A1530;transition:transform .08s;`+
+        (active?`background:#FFC93C;box-shadow:3px 3px 0 #1A1530;`:`background:#fff;box-shadow:none;transform:translate(2px,2px);`);
+      return {key,name:cc.name,flag:cc.flag,cur:cc.cur,rate:cc.rate,btnStyle,select:()=>this.pickCountry(key)};
+    });
+
+    const resetActive=Math.abs(rate-c.rate)>0.001;
+    const resetStyle=`width:100%;cursor:pointer;border:2.5px solid #1A1530;border-radius:12px;padding:8px;font-family:'Baloo 2',cursive;font-weight:700;font-size:13px;color:#1A1530;`+
+      (resetActive?`background:#E9FBF0;`:`background:#F3EFFA;opacity:.55;`);
+
+    return {
+      gridCols: typeof window!=='undefined'&&window.innerWidth<780 ? '1fr' : 'minmax(330px,380px) 1fr',
+      countryList,
+      cur:c.cur,
+      amountStr:this.fmt(amount),
+      amountFmt:this.fmt(amount),
+      onAmount:(e)=>{const v=parseInt(String(e.target.value).replace(/\D/g,''),10);this.setState({amount:isNaN(v)?0:Math.min(v,9999999999)});},
+      years,
+      yearsWord:this.yWord(years),
+      yearsTrack:this.track(years,1,30,'#3D7BFF'),
+      onYears:(e)=>this.setState({years:parseInt(e.target.value,10)}),
+      rate,
+      rateTrack:this.track(rate,0,20,'#FF5A3C'),
+      onRate:(e)=>this.setState({rate:parseFloat(e.target.value)}),
+      countryRate:c.rate,
+      resetRate:()=>this.setState({rate:c.rate}),
+      resetStyle,
+      realFmt:this.fmt(real),
+      neededFmt:this.fmt(needed),
+      lossPct,
+      goods,
+    };
+  }
+}
+</script>
+</body>
+</html>
